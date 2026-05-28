@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ЦРК — Аудит Яндекс.Карты</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+body{background:#0c0c0c;color:#F1F1F1;font-family:'Inter',sans-serif;font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
+.page{max-width:480px;margin:0 auto;padding:52px 20px 72px}
+.back-link{font-size:11px;color:#E8511A;letter-spacing:0.14em;text-transform:uppercase;font-weight:700;margin-bottom:32px;display:block}
+.client-name{font-size:52px;font-weight:900;color:#fff;line-height:1;letter-spacing:-0.03em;margin-bottom:6px}
+.client-sub{font-size:13px;color:#DFDFDF;font-weight:400;margin-bottom:8px}
+.client-desc{font-size:14px;color:#555;line-height:1.55;margin-bottom:36px}
+.metrics-row{display:flex;gap:24px;margin-bottom:40px;flex-wrap:wrap}
+.metric{display:flex;flex-direction:column}
+.metric-val{font-size:36px;font-weight:900;color:#fff;line-height:1;letter-spacing:-0.02em}
+.metric-label{font-size:10px;color:#555;text-transform:uppercase;letter-spacing:0.1em;font-weight:600;margin-top:4px}
+.section-tag{font-size:10px;color:#E8511A;text-transform:uppercase;letter-spacing:0.14em;font-weight:700;margin-bottom:14px}
+.score-block{background:#141414;border:1px solid rgba(255,255,255,0.06);border-radius:16px;padding:24px;margin-bottom:28px;box-shadow:0 4px 32px rgba(0,0,0,0.4)}
+.score-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.score-label{font-size:11px;color:#555;text-transform:uppercase;letter-spacing:0.1em;font-weight:600}
+.score-number{font-size:34px;font-weight:900;color:#fff;letter-spacing:-0.02em}
+.score-bar{background:#1e1e1e;border-radius:4px;height:5px;margin-bottom:24px}
+.score-fill{background:linear-gradient(90deg,#E8511A,#ff7043);height:5px;border-radius:4px}
+.indicators-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ind-item{display:flex;align-items:flex-start;gap:9px}
+.ind-dot{width:7px;height:7px;border-radius:50%;margin-top:6px;flex-shrink:0}
+.ind-dot.green{background:#4CAF50;box-shadow:0 0 6px rgba(76,175,80,0.5)}
+.ind-dot.red{background:#E8511A;box-shadow:0 0 6px rgba(232,81,26,0.5)}
+.ind-dot.yellow{background:#F5A623;box-shadow:0 0 6px rgba(245,166,35,0.5)}
+.ind-text{font-size:12px;color:#DFDFDF;line-height:1.45}
+.big-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.big-stat{background:#141414;border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:16px 10px;text-align:center;box-shadow:0 2px 16px rgba(0,0,0,0.3)}
+.big-stat-val{font-size:22px;font-weight:900;color:#fff;line-height:1;letter-spacing:-0.02em}
+.big-stat-val.orange{color:#E8511A}
+.big-stat-label{font-size:9px;color:#555;text-transform:uppercase;letter-spacing:0.08em;font-weight:600;margin-top:5px;line-height:1.3}
+.pct-row{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:40px}
+.pct-card{background:#141414;border:1px solid rgba(76,175,80,0.15);border-radius:12px;padding:14px 8px;text-align:center;box-shadow:0 0 20px rgba(76,175,80,0.05)}
+.pct-val{font-size:26px;font-weight:900;color:#4CAF50;letter-spacing:-0.02em;line-height:1}
+.pct-label{font-size:10px;color:#DFDFDF;text-transform:uppercase;letter-spacing:0.06em;font-weight:600;margin-top:5px;line-height:1.3}
+.section-heading{font-size:24px;font-weight:800;color:#fff;letter-spacing:-0.02em;margin-bottom:5px}
+.section-sub{font-size:13px;color:#555;margin-bottom:20px}
+.badge{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;padding:5px 12px;border-radius:999px;white-space:nowrap;flex-shrink:0;line-height:1}
+.badge-green{background:rgba(76,175,80,0.12);color:#5cdf62;border:1px solid rgba(76,175,80,0.25)}
+.badge-blue{background:rgba(91,155,213,0.12);color:#7ab8f0;border:1px solid rgba(91,155,213,0.25)}
+.badge-orange{background:rgba(232,81,26,0.12);color:#ff7043;border:1px solid rgba(232,81,26,0.25);box-shadow:0 0 10px rgba(232,81,26,0.12)}
+.badge-amber{background:rgba(245,166,35,0.12);color:#f5c842;border:1px solid rgba(245,166,35,0.25)}
+.card{background:#141414;border:1px solid rgba(255,255,255,0.06);border-radius:16px;padding:22px 22px 18px;margin-bottom:12px;box-shadow:0 4px 24px rgba(0,0,0,0.35)}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:12px}
+.card-title{font-size:17px;font-weight:700;color:#fff;line-height:1.35;flex:1}
+.card-body{font-size:15px;color:#DFDFDF;line-height:1.65}
+.card-body em{color:#DFDFDF;font-style:normal}
+.action-block{background:rgba(232,81,26,0.07);border:1px solid rgba(232,81,26,0.18);border-radius:10px;padding:14px 16px;margin-top:16px;border-left:3px solid #E8511A;display:flex;gap:10px}
+.action-label{font-size:12px;font-weight:700;color:#E8511A;text-transform:uppercase;letter-spacing:0.08em;white-space:nowrap;padding-top:1px}
+.action-text{font-size:14px;color:#DFDFDF;line-height:1.55}
+.issue-card{background:#141414;border:1px solid rgba(255,255,255,0.06);border-radius:16px;margin-bottom:12px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.35)}
+.issue-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:22px 22px 0}
+.issue-title{font-size:17px;font-weight:700;color:#fff;flex:1;line-height:1.35}
+.issue-body{padding:12px 22px 22px}
+.issue-text{font-size:15px;color:#DFDFDF;line-height:1.65}
+.issue-text em{color:#DFDFDF;font-style:normal}
+.summary-block{background:#141414;border:1px solid rgba(255,255,255,0.06);border-radius:16px;padding:24px 22px;margin-bottom:12px;box-shadow:0 4px 24px rgba(0,0,0,0.3)}
+.summary-title{font-size:16px;font-weight:700;color:#fff;margin-bottom:16px}
+.summary-list{list-style:none}
+.summary-list li{font-size:14px;color:#DFDFDF;line-height:1.5;padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.04);display:flex;gap:10px;align-items:flex-start}
+.summary-list li:last-child{border-bottom:none;padding-bottom:0}
+.summary-list li::before{content:'';width:6px;height:6px;border-radius:50%;margin-top:7px;flex-shrink:0}
+.summary-list.green li::before{background:#4CAF50;box-shadow:0 0 5px rgba(76,175,80,0.5)}
+.summary-list.orange li::before{background:#E8511A;box-shadow:0 0 5px rgba(232,81,26,0.5)}
+.conclusion-card{background:rgba(232,81,26,0.06);border:1px solid rgba(232,81,26,0.15);border-radius:16px;padding:22px;margin-bottom:36px}
+.conclusion-text{font-size:15px;color:#DFDFDF;line-height:1.7}
+.conclusion-text strong{color:#ff7043;font-weight:700}
+.disclaimer{font-size:12px;color:#444;line-height:1.6;margin-bottom:48px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.05)}
+.projects-section-heading{font-size:24px;font-weight:800;color:#fff;letter-spacing:-0.02em;margin-bottom:5px}
+.projects-section-sub{font-size:13px;color:#555;margin-bottom:20px}
+.project-block{background:#141414;border:1px solid rgba(255,255,255,0.06);border-radius:16px;margin-bottom:12px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.3)}
+.project-header{padding:20px 22px 16px;border-bottom:1px solid rgba(255,255,255,0.04)}
+.project-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px}
+.project-name{font-size:17px;font-weight:800;color:#fff}
+.project-score{font-size:13px;font-weight:700;color:#E8511A}
+.project-meta{font-size:12px;color:#555;margin-bottom:12px}
+.project-tags{display:flex;gap:7px;flex-wrap:wrap}
+.project-tag{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;padding:4px 10px;border-radius:999px}
+.project-tag.green{background:rgba(76,175,80,0.1);color:#5cdf62;border:1px solid rgba(76,175,80,0.2)}
+.project-tag.orange{background:rgba(232,81,26,0.1);color:#ff7043;border:1px solid rgba(232,81,26,0.2)}
+.project-tag.gray{background:rgba(255,255,255,0.04);color:#555;border:1px solid rgba(255,255,255,0.08)}
+.project-footer{padding:14px 22px;display:flex;justify-content:space-between;align-items:flex-end;gap:14px}
+.project-desc{font-size:13px;color:#DFDFDF;line-height:1.55;flex:1}
+.project-link{font-size:11px;color:#E8511A;text-decoration:none;font-weight:700;letter-spacing:0.05em;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="page">
+
+<span class="back-link">← Аудит карточки</span>
+<div class="client-name">ЦРК</div>
+<div class="client-sub">Центр реставрации кожи · Симферополь, ул. Крылова, 182А</div>
+<div class="client-desc">Разбор карточки: что уже работает, где теряются клиенты, что нужно докрутить для роста обращений.</div>
+
+<div class="metrics-row">
+  <div class="metric"><div class="metric-val">4.9</div><div class="metric-label">Рейтинг</div></div>
+  <div class="metric"><div class="metric-val">52</div><div class="metric-label">Оценок</div></div>
+  <div class="metric"><div class="metric-val">38</div><div class="metric-label">Отзывов</div></div>
+  <div class="metric"><div class="metric-val">89</div><div class="metric-label">Фото</div></div>
+  <div class="metric"><div class="metric-val">1</div><div class="metric-label">Новость</div></div>
+</div>
+
+<div class="section-tag">Общая оценка карточки</div>
+<div class="score-block">
+  <div class="score-top">
+    <span class="score-label">Общая оценка карточки</span>
+    <span class="score-number">5.0 / 10</span>
+  </div>
+  <div class="score-bar"><div class="score-fill" style="width:50%"></div></div>
+  <div class="indicators-grid">
+    <div class="ind-item"><div class="ind-dot green"></div><span class="ind-text">Рейтинг 4.9 / Персонал 100%</span></div>
+    <div class="ind-item"><div class="ind-dot green"></div><span class="ind-text">Telegram как основной CTA</span></div>
+    <div class="ind-item"><div class="ind-dot green"></div><span class="ind-text">До/после в фото — сильный формат</span></div>
+    <div class="ind-item"><div class="ind-dot green"></div><span class="ind-text">Прайс с 8 категориями и фото</span></div>
+    <div class="ind-item"><div class="ind-dot green"></div><span class="ind-text">Ответы на отзывы — живые, развёрнутые</span></div>
+    <div class="ind-item"><div class="ind-dot green"></div><span class="ind-text">Гарантия «не справимся — вернём деньги»</span></div>
+    <div class="ind-item"><div class="ind-dot red"></div><span class="ind-text">1 новость за 15 месяцев</span></div>
+    <div class="ind-item"><div class="ind-dot red"></div><span class="ind-text">Хайлайты — только акции, нет доверия</span></div>
+    <div class="ind-item"><div class="ind-dot red"></div><span class="ind-text">Фото: мусор в галерее — двор, темнота</span></div>
+    <div class="ind-item"><div class="ind-dot red"></div><span class="ind-text">Нет хайлайта «Как нас найти»</span></div>
+    <div class="ind-item"><div class="ind-dot yellow"></div><span class="ind-text">38 отзывов — мало для роста рейтинга</span></div>
+    <div class="ind-item"><div class="ind-dot yellow"></div><span class="ind-text">Прайс «давно не обновлялся»</span></div>
+  </div>
+</div>
+
+<div class="big-stats">
+  <div class="big-stat"><div class="big-stat-val">4.9</div><div class="big-stat-label">Рейтинг</div></div>
+  <div class="big-stat"><div class="big-stat-val">4</div><div class="big-stat-label">Хайлайта</div></div>
+  <div class="big-stat"><div class="big-stat-val">89</div><div class="big-stat-label">Фото</div></div>
+  <div class="big-stat"><div class="big-stat-val orange">1</div><div class="big-stat-label">Новость</div></div>
+</div>
+<div style="height:12px"></div>
+<div class="pct-row">
+  <div class="pct-card"><div class="pct-val">100%</div><div class="pct-label">Персонал</div></div>
+  <div class="pct-card"><div class="pct-val">100%</div><div class="pct-label">Время ожидания</div></div>
+</div>
+
+<!-- STRONG SIDES -->
+<div class="section-heading">Сильные стороны</div>
+<div class="section-sub">Что уже работает</div>
+
+<div class="card">
+  <div class="card-top">
+    <div class="card-title">Telegram как основной CTA — правильное решение</div>
+    <span class="badge badge-green">Топ</span>
+  </div>
+  <div class="card-body">«Написать в Telegram» прямо на главном экране — это снижает порог входа: клиенты реставрационного сервиса предпочитают написать и прислать фото, а не звонить. <em>Именно такой сценарий наиболее конверсионный для этой ниши.</em></div>
+  <div class="action-block">
+    <span class="action-label">Что делать:</span>
+    <span class="action-text">Продублировать CTA в конце каждого хайлайта и в описаниях прайса: «Пришлите фото — оценим за 5 минут».</span>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-top">
+    <div class="card-title">До/после в фото — главное доказательство в нише</div>
+    <span class="badge badge-green">Сильное</span>
+  </div>
+  <div class="card-body">89 фото с чёткими парами до/после по обуви, сумкам, мебели, авто — это именно то, что закрывает главный страх: «а вдруг сделают ещё хуже». <em>Проблема: сильные до/после смешаны с мусорными кадрами и не вынесены в первые позиции.</em></div>
+  <div class="action-block">
+    <span class="action-label">Что делать:</span>
+    <span class="action-text">Переставить самые выразительные пары до/после в первые 10 позиций галереи. Убрать технические и случайные фото вниз.</span>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-top">
+    <div class="card-title">Ответы на отзывы — живые, персональные, развёрнутые</div>
+    <span class="badge badge-green">Отлично</span>
+  </div>
+  <div class="card-body">Ответы содержат детали из отзыва, объяснение цены, открытость к диалогу. <em>Это редкость — большинство компаний пишет шаблоны.</em> Такие ответы работают на всех, кто читает отзывы при выборе.</div>
+  <div class="action-block">
+    <span class="action-label">Что делать:</span>
+    <span class="action-text">Сохранить этот стандарт. Отвечать в течение 24 часов. Лучший ответ о цене — уже есть образец: объяснение через объём работы.</span>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-top">
+    <div class="card-title">Гарантия «не справимся — вернём деньги» + 25000 изделий</div>
+    <span class="badge badge-green">Работает</span>
+  </div>
+  <div class="card-body">Хайлайт «ГАРАНТИИ» содержит сильное анти-риск обещание и цифру «более 25000 сделанных изделий». <em>Но этот аргумент спрятан в хайлайте — его видят только те, кто кликает.</em></div>
+  <div class="action-block">
+    <span class="action-label">Что делать:</span>
+    <span class="action-text">Вынести «25 000+ изделий / не справимся — вернём деньги» на первый баннер в витрину. Это главный аргумент в ответ на страх «испортят ещё больше».</span>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-top">
+    <div class="card-title">Прайс с 8 категориями и фото</div>
+    <span class="badge badge-blue">Потенциал</span>
+  </div>
+  <div class="card-body">Покраска обуви, ремонт, чистка, перетяжка авто, яхты, мебель, сумки — хорошее SEO-покрытие. <em>Слабое место: прайс помечен «давно не обновлялся» — Яндекс снижает его приоритет в выдаче.</em></div>
+  <div class="action-block">
+    <span class="action-label">Что делать:</span>
+    <span class="action-text">Обновить прайс — добавить новые позиции или хотя бы отредактировать описания. Добавить ключевые запросы в названия: «реставрация кожаной куртки Симферополь», «перетяжка салона авто Симферополь».</span>
+  </div>
+</div>
+
+<!-- ISSUES -->
+<div class="section-heading" style="margin-top:40px">Точки потери трафика</div>
+<div class="section-sub">Где карточка теряет клиентов прямо сейчас</div>
+
+<div class="issue-card">
+  <div class="issue-top">
+    <div class="issue-title">1 новость за 15 месяцев — карточка «мертва» для Яндекса</div>
+    <span class="badge badge-orange">Критично</span>
+  </div>
+  <div class="issue-body">
+    <div class="issue-text">Последняя публикация — февраль 2025. Яндекс учитывает активность карточки при ранжировании. <em>Карточка без новостей воспринимается как неактивная — и теряет позиции в Discovery-выдаче по запросам «реставрация кожи Симферополь».</em></div>
+    <div class="action-block">
+      <span class="action-label">Что делать:</span>
+      <span class="action-text">Публиковать 2–4 новости в месяц: новые кейсы до/после, сезонные офферы, советы по уходу за кожей. Каждая публикация — это отдельная точка входа в Discovery.</span>
+    </div>
+  </div>
+</div>
+
+<div class="issue-card">
+  <div class="issue-top">
+    <div class="issue-title">Хайлайты — только акции, нет воронки и нет доверия</div>
+    <span class="badge badge-orange">Критично</span>
+  </div>
+  <div class="issue-body">
+    <div class="issue-text">4 хайлайта: «-50%», «Наши услуги», «Узнать цену?», «ГАРАНТИИ». Человек открывает карточку и сразу видит скидку — но не знает: <em>кто эти люди, как давно работают, почему им можно доверить дорогое изделие.</em> Воронки нет — человек либо пишет сразу, либо уходит.</div>
+    <div class="action-block">
+      <span class="action-label">Что делать:</span>
+      <span class="action-text">Добавить хайлайты: «О нас / 25 000 изделий», «Как мы работаем», «Команда мастеров», «Как нас найти». Текущие оставить, но переставить: сначала доверие — потом акции.</span>
+    </div>
+  </div>
+</div>
+
+<div class="issue-card">
+  <div class="issue-top">
+    <div class="issue-title">Мусорные фото разрушают ощущение профессионализма</div>
+    <span class="badge badge-amber">Нужна работа</span>
+  </div>
+  <div class="issue-body">
+    <div class="issue-text">В галерее: двор с мусорным ведром, тёмный вход, логотип ЦРК без контекста, подошва грязной обуви без пары «после». <em>Для мастерской, которая берётся за Hermes и Chanel, это несоответствие уровню.</em> Сильные до/после теряются среди слабых кадров.</div>
+    <div class="action-block">
+      <span class="action-label">Что делать:</span>
+      <span class="action-text">Удалить или сдвинуть вниз технические и нерелевантные фото. Первые 15 позиций — только лучшие пары до/после с люксовыми изделиями. Добавить фото мастерской и команды.</span>
+    </div>
+  </div>
+</div>
+
+<div class="issue-card">
+  <div class="issue-top">
+    <div class="issue-title">Нет навигации — сложный адрес без подсказок</div>
+    <span class="badge badge-amber">Нужна работа</span>
+  </div>
+  <div class="issue-body">
+    <div class="issue-text">«Въезд на территорию обозначен вывеской ЦРК. Вход с правой стороны от бокса №4» — нестандартная локация. <em>В карточке нет хайлайта «Как нас найти», нет пошагового фото-маршрута.</em> Часть клиентов не доходит.</div>
+    <div class="action-block">
+      <span class="action-label">Что делать:</span>
+      <span class="action-text">Создать хайлайт «Как нас найти» с фото: въезд с вывеской, путь к боксу, дверь мастерской. В нишах со сложным адресом это напрямую влияет на конверсию из просмотра в визит.</span>
+    </div>
+  </div>
+</div>
+
+<div class="issue-card">
+  <div class="issue-top">
+    <div class="issue-title">38 отзывов — нет системы сбора</div>
+    <span class="badge badge-amber">Нужна работа</span>
+  </div>
+  <div class="issue-body">
+    <div class="issue-text">При 4.9 и Персонале 100% — 38 отзывов маловато. Клиенты явно довольны — но не пишут. <em>Для Симферополя это вероятно нормально, но объём отзывов напрямую влияет на позиции в выдаче.</em></div>
+    <div class="action-block">
+      <span class="action-label">Что делать:</span>
+      <span class="action-text">После выдачи заказа — сообщение клиенту в Telegram с прямой ссылкой на отзыв. Цель — 5–7 новых отзывов в месяц. За полгода это удвоит базу и усилит позиции.</span>
+    </div>
+  </div>
+</div>
+
+
+<!-- SUMMARY -->
+<div class="section-tag" style="margin-top:40px">Итог</div>
+<div class="section-heading">Резюме аудита</div>
+<div class="section-sub">Что работает и что нужно исправить</div>
+
+<div class="summary-block">
+  <div class="summary-title">Уже работает</div>
+  <ul class="summary-list green">
+    <li>Telegram как основной CTA — правильный выбор для ниши</li>
+    <li>89 фото с до/после — главное доказательство качества</li>
+    <li>Живые персональные ответы на отзывы — редкость</li>
+    <li>Гарантия «не справимся — вернём деньги» + 25 000 изделий</li>
+    <li>Прайс с 8 категориями — хорошее SEO-покрытие</li>
+    <li>Рейтинг 4.9 / Персонал 100% / Время ожидания 100%</li>
+  </ul>
+</div>
+
+<div class="summary-block">
+  <div class="summary-title">Нужно исправить</div>
+  <ul class="summary-list orange">
+    <li>Запустить новости — 2–4 в месяц с кейсами и офферами</li>
+    <li>Добавить хайлайты доверия: «О нас», «Команда», «Как мы работаем»</li>
+    <li>Вынести гарантию и 25 000 изделий на первый баннер витрины</li>
+    <li>Почистить галерею — убрать мусорные фото, лучшие до/после вперёд</li>
+    <li>Создать хайлайт «Как нас найти» с фото-маршрутом</li>
+    <li>Обновить прайс и добавить CTA в описания</li>
+    <li>Выстроить систему сбора отзывов через Telegram</li>
+  </ul>
+</div>
+
+<div class="conclusion-card">
+  <div class="conclusion-text">ЦРК — мастерская с сильным продуктом и правильными инстинктами: Telegram CTA, до/после фото, живые ответы на отзывы. Это уже выше среднего. <strong>Главная потеря — отсутствие публикаций 15 месяцев.</strong> Яндекс воспринимает карточку как неактивную и снижает её в Discovery. Плюс хайлайты только про акции — нет воронки доверия. Первый месяц: запустить новости, добавить хайлайты «О нас» и «Как нас найти», почистить галерею, вынести гарантию на первый план.</div>
+</div>
+
+<div class="disclaimer">Разбор сделан по открытой части карточки и скриншотам. Точные данные — Discovery-переходы, выходы с разделов — доступны только в статистике Яндекс.Бизнес.</div>
+
+<!-- PROJECTS -->
+<div class="projects-section-heading">Примеры проектов</div>
+<div class="projects-section-sub">Карточки 9–10/10 — наши проекты</div>
+
+<div class="project-block">
+  <div class="project-header">
+    <div class="project-top">
+      <div class="project-name">PodoFocus</div>
+      <div class="project-score">10 / 10</div>
+    </div>
+    <div class="project-meta">Подология · Москва · Нахимовский просп., 33/2 · 5.0 · 337 оценок</div>
+    <div class="project-tags">
+      <span class="project-tag green">Хорошее место 2026</span>
+      <span class="project-tag orange">Витрина с офферами</span>
+      <span class="project-tag orange">CTA на запись</span>
+    </div>
+  </div>
+  <div class="project-footer">
+    <div class="project-desc">Специализированная клиника подологии. Полная упаковка: хайлайты, витрина, CTA. Рейтинг 5.0.</div>
+    <a href="https://yandex.ru/maps/org/podofocus" target="_blank" class="project-link">Открыть →</a>
+  </div>
+</div>
+
+<div class="project-block">
+  <div class="project-header">
+    <div class="project-top">
+      <div class="project-name">Клуб Свириной</div>
+      <div class="project-score">10 / 10</div>
+    </div>
+    <div class="project-meta">Фитнес · Пушкино · Ярославское ш., 149 · 5.0 · 260 оценок</div>
+    <div class="project-tags">
+      <span class="project-tag green">Хорошее место 2026</span>
+      <span class="project-tag orange">132 фото</span>
+      <span class="project-tag orange">Пробное 800₽</span>
+    </div>
+  </div>
+  <div class="project-footer">
+    <div class="project-desc">Женская студия. Воронка от первого экрана до пробного занятия. 16 новостей, 212 отзывов.</div>
+    <a href="https://yandex.ru/maps/org/sportivnyy_klub_svirinouy_olgi" target="_blank" class="project-link">Открыть →</a>
+  </div>
+</div>
+
+<div class="project-block">
+  <div class="project-header">
+    <div class="project-top">
+      <div class="project-name">Aes Exchange</div>
+      <div class="project-score">9 / 10</div>
+    </div>
+    <div class="project-meta">Обмен валют · Москва-Сити · Башня Федерация · 52 отзыва</div>
+    <div class="project-tags">
+      <span class="project-tag green">Персонал 100%</span>
+      <span class="project-tag orange">Без скрытых комиссий</span>
+      <span class="project-tag gray">Высококонкурентная ниша</span>
+    </div>
+  </div>
+  <div class="project-footer">
+    <div class="project-desc">Обменный пункт. Упаковка на доверие: прозрачные условия, персональный подход.</div>
+    <a href="https://yandex.ru/maps/org/aes_exchange/155568362498" target="_blank" class="project-link">Открыть →</a>
+  </div>
+</div>
+
+<div class="project-block">
+  <div class="project-header">
+    <div class="project-top">
+      <div class="project-name">Прайм Лифт</div>
+      <div class="project-score">9 / 10</div>
+    </div>
+    <div class="project-meta">Лифты · Москва · Профсоюзная</div>
+    <div class="project-tags">
+      <span class="project-tag orange">Европейское производство</span>
+      <span class="project-tag orange">Упаковка на доверие</span>
+      <span class="project-tag gray">Высокий чек</span>
+    </div>
+  </div>
+  <div class="project-footer">
+    <div class="project-desc">Установка лифтов. Упаковка на безопасность в нише с высокой ценой ошибки.</div>
+    <a href="https://yandex.ru/maps/org/praym_lift/109235245390/" target="_blank" class="project-link">Открыть →</a>
+  </div>
+</div>
+
+</div>
+</body>
+</html>
